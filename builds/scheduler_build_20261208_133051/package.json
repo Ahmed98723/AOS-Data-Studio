@@ -1,0 +1,39 @@
+{
+  "format": "aos-package",
+  "version": 1,
+  "built_at_utc": "2026-12-08T13:30:51.951833",
+  "project": {
+    "id": "5a505680-da6c-4387-8d1c-51d7aa3a5936",
+    "name": "Scheduler Build",
+    "version": "1.0.0",
+    "slug": "scheduler_build"
+  },
+  "stop_on_failure": true,
+  "connections": {},
+  "jobs": [
+    {
+      "id": "0bb82f68-973b-40f7-9501-7c6a20884855",
+      "name": "Main Job",
+      "job_type": "main",
+      "source_connection_id": null,
+      "target_connection_id": null,
+      "queue_order": 1,
+      "config": {
+        "queue_order": 1
+      },
+      "continue_on_error": false
+    },
+    {
+      "id": "a2e3f333-0b15-4e8c-a9f7-c52bd8fd3419",
+      "name": "Child Job",
+      "job_type": "etl",
+      "source_connection_id": null,
+      "target_connection_id": null,
+      "queue_order": 2,
+      "config": {
+        "queue_order": 2
+      },
+      "continue_on_error": false
+    }
+  ]
+}

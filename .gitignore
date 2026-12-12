@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+.secret_key
+dist/
+build/
+installer_output/
+logs/
+tmp/
+*.log

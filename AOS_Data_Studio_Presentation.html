@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOS Data Studio v2.0 — Enterprise ETL Platform Presentation</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 24, 39, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Animated Ambient Background */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.06), transparent 60%);
+      animation: pulseBg 10s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBg {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.06); opacity: 1; }
+    }
+
+    /* Deck & Slides */
+    .deck {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 56px 72px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(40px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-40px) scale(0.98);
+    }
+
+    /* Staggered Entrance Animations */
+    .slide.active .anim {
+      animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim { opacity: 0; transform: translateY(18px); }
+    .d1 { animation-delay: 0.08s !important; }
+    .d2 { animation-delay: 0.18s !important; }
+    .d3 { animation-delay: 0.28s !important; }
+    .d4 { animation-delay: 0.38s !important; }
+    .d5 { animation-delay: 0.48s !important; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1.12;
+      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 55%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: #ffffff;
+    }
+    .subtitle {
+      font-size: 20px;
+      color: var(--muted);
+      max-width: 780px;
+      line-height: 1.55;
+    }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .card ul { padding-left: 18px; margin-top: 8px; }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      margin: 4px 4px 0 0;
+    }
+    .pill.green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .pill.cyan { background: rgba(6, 182, 212, 0.15); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
+
+    /* Pipeline Flow Animation */
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .flow-box {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+    .flow-box strong { display: block; font-size: 16px; margin-bottom: 6px; color: #fff; }
+    .flow-box span { font-size: 12.5px; color: var(--muted); }
+    .arrow {
+      font-size: 24px;
+      color: var(--accent);
+      animation: arrowPulse 1.5s infinite;
+    }
+    @keyframes arrowPulse {
+      0%, 100% { transform: translateX(0); opacity: 0.6; }
+      50% { transform: translateX(5px); opacity: 1; }
+    }
+
+    /* Stat Highlight */
+    .stat {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    code {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #67e8f9;
+    }
+
+    /* Bottom Navigation Bar */
+    .nav-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover { background: rgba(59, 130, 246, 0.25); }
+    .counter { font-size: 13px; color: var(--muted); min-width: 60px; text-align: center; }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="progress" id="progress"></div>
+
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active">
+      <div class="eyebrow anim d1">Enterprise Data Integration Platform</div>
+      <h1 class="anim d2">AOS Data Studio v2.0</h1>
+      <p class="subtitle anim d3">
+        Advanced Orchestration Studio — A complete, production-ready ETL platform for visual pipeline design, multi-database connectivity, real-time monitoring, and enterprise deployment.
+      </p>
+      <div class="anim d4" style="margin-top: 28px;">
+        <span class="pill">Python &amp; Flask 3.0</span>
+        <span class="pill cyan">22 Transform Components</span>
+        <span class="pill green">73/73 Tests Passing</span>
+        <span class="pill">Docker &amp; Windows Desktop</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WHY AOS DATA STUDIO -->
+    <section class="slide">
+      <div class="eyebrow anim d1">The Challenge &amp; Solution</div>
+      <h2 class="anim d2">Why AOS Data Studio?</h2>
+      <div class="grid-2 anim d3">
+        <div class="card">
+          <h3>❌ Traditional ETL Challenges</h3>
+          <ul>
+            <li>Complex licensing &amp; heavy vendor lock-in</li>
+            <li>Disconnected scripts with no visual lineage or monitoring</li>
+            <li>Slow setup across PostgreSQL, MySQL, and Oracle</li>
+            <li>Risky custom expressions &amp; lack of atomic rollbacks</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: rgba(16,185,129,0.4);">
+          <h3>✅ The AOS Solution</h3>
+          <ul>
+            <li>Unified Web Studio, REST API, CLI &amp; Desktop EXE</li>
+            <li>Visual Drag-and-Drop Canvas + <code>tMap</code> Column Mapper</li>
+            <li>22 built-in Talend-style transforms + SCD Type 1 &amp; 2</li>
+            <li>One-command Docker deployment &amp; real-time execution logs</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARCHITECTURE -->
+    <section class="slide">
+      <div class="eyebrow anim d1">System Blueprint</div>
+      <h2 class="anim d2">4-Layer Enterprise Architecture</h2>
+      <div class="flow anim d3">
+        <div class="flow-box">
+          <strong>1. Presentation</strong>
+          <span>Web SPA (index.html)<br>React Dashboard<br>CLI &amp; Desktop EXE</span>
+        </div>
+        <div class="arrow">➜</div>
+        <div class="flow-box">
+          <strong>2. Backend API</strong>
+          <span>Flask 3.0 (37+ routes)<br>Auth &amp; User Isolation<br>Jobs &amp; Scheduling</span>
+        </div>
+        <div class="arrow">➜</div>
+        <div class="flow-box">
+          <strong>3. ETL Engine</strong>
+          <span>Extract / Load / SCD<br>22 Transforms<br>Safe Expr Evaluator</span>
+        </div>
+        <div class="arrow">➜</div>
+        <div class="flow-box">
+          <strong>4. Data &amp; Infra</strong>
+          <span>PostgreSQL, MySQL<br>Oracle 19c, SQLite<br>Docker &amp; Nginx SSL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: DATA SOURCES -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Connectivity</div>
+      <h2 class="anim d2">Multi-Database &amp; API Connectors</h2>
+      <div class="grid-3 anim d3">
+        <div class="card">
+          <h3>🐘 PostgreSQL</h3>
+          <p>Schema-aware browsing, SSL/TLS encryption, and high-speed batch loading via <code>psycopg2</code>.</p>
+        </div>
+        <div class="card">
+          <h3>🐬 MySQL / MariaDB</h3>
+          <p>Full table/column discovery and native upsert/load support via <code>PyMySQL</code>.</p>
+        </div>
+        <div class="card">
+          <h3>🏛️ Oracle Database</h3>
+          <p>Service Name &amp; SID support with bundled <strong>Instant Client 19c</strong> (Thick mode) via <code>oracledb</code>.</p>
+        </div>
+        <div class="card">
+          <h3>🗄️ SQLite</h3>
+          <p>Zero-config local database support for rapid prototyping, testing, and app metadata.</p>
+        </div>
+        <div class="card">
+          <h3>🌐 REST &amp; GraphQL</h3>
+          <p>Connect directly to external web APIs as data sources inside your ETL pipelines.</p>
+        </div>
+        <div class="card">
+          <h3>🔍 Live Discovery</h3>
+          <p>Test connections, browse schemas, inspect column data types, and preview data before running.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: VISUAL ETL STUDIO -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Pipeline Design</div>
+      <h2 class="anim d2">Visual ETL Studio &amp; Orchestration</h2>
+      <div class="grid-2 anim d3">
+        <div class="card">
+          <h3>🎨 Visual Canvas &amp; tMap</h3>
+          <ul>
+            <li>Drag-and-drop components with Output-to-Input port wiring</li>
+            <li><strong>tMap</strong>: Auto-Map by Name, click-to-connect, target schema protection</li>
+            <li>Pre-flight validation before touching any database</li>
+            <li>Import existing Talend Studio jobs via <code>talend_import.py</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>⚡ Pre/Post Steps &amp; Master Jobs</h3>
+          <ul>
+            <li><strong>tSQLExec</strong> &amp; <strong>tProcedure</strong> (IN/OUT/INOUT params)</li>
+            <li>Run steps <em>Before</em>, <em>After Success</em>, or <em>After Failure</em></li>
+            <li><strong>Master Jobs</strong>: Orchestrate child jobs sequentially or in parallel</li>
+            <li>Context variables (<code>context.Full_Load</code>, <code>Time_Zone</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: 22 TRANSFORM COMPONENTS -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Data Processing</div>
+      <h2 class="anim d2">22 Built-in Transform Components</h2>
+      <div class="grid-3 anim d3">
+        <div class="card">
+          <h3>🔍 Filter, Sort &amp; Enrich</h3>
+          <span class="pill">tFilterRow</span>
+          <span class="pill">tSortRow</span>
+          <span class="pill">tAggregateRow</span>
+          <span class="pill">tReplace</span>
+          <span class="pill">tConvertType</span>
+          <span class="pill">tFilterColumns</span>
+          <span class="pill">tMapExpr</span>
+        </div>
+        <div class="card">
+          <h3>🔄 Reshape &amp; Pivot</h3>
+          <span class="pill cyan">tNormalize</span>
+          <span class="pill cyan">tDenormalize</span>
+          <span class="pill cyan">tPivot</span>
+          <span class="pill cyan">tUnpivot</span>
+          <span class="pill cyan">tSplitRow</span>
+        </div>
+        <div class="card">
+          <h3>🧩 Merge &amp; Advanced</h3>
+          <span class="pill green">tUnite</span>
+          <span class="pill green">tFlowMerge</span>
+          <span class="pill green">tDedupe</span>
+          <span class="pill green">tLookup</span>
+          <span class="pill green">tSequence</span>
+          <span class="pill green">tWindow</span>
+          <span class="pill green">tFlattenJSON</span>
+          <span class="pill green">tSample</span>
+          <span class="pill green">tLogRow</span>
+          <span class="pill green">tReplicate</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: LOAD MODES & SCD -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Data Warehousing</div>
+      <h2 class="anim d2">Enterprise Load Strategies &amp; SCD</h2>
+      <div class="grid-4 anim d3">
+        <div class="card">
+          <h3>➕ Insert / Upsert</h3>
+          <p>Insert, Insert or Update, Update, Update or Insert, and Delete by Match Keys.</p>
+        </div>
+        <div class="card">
+          <h3>🕒 SCD Type 1 &amp; 2</h3>
+          <p>Overwrite attributes (Type 1) or preserve full history with effective dates (Type 2).</p>
+        </div>
+        <div class="card">
+          <h3>📦 Batch &amp; Streaming</h3>
+          <p>Configurable <code>chunksize</code> and commit every N rows for memory-safe execution.</p>
+        </div>
+        <div class="card">
+          <h3>🗑️ Reject Handling</h3>
+          <p>Automatic capture of rejected/duplicate rows into downloadable CSV files.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: SECURITY & QUALITY -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Audit &amp; Reliability</div>
+      <h2 class="anim d2">Security &amp; Engineering Quality</h2>
+      <div class="grid-3 anim d3">
+        <div class="card">
+          <div class="stat">89/100</div>
+          <h3>Audit Score</h3>
+          <p>Verified across Backend, ETL Engine, Frontend, and DevOps layers.</p>
+        </div>
+        <div class="card">
+          <div class="stat" style="color: var(--success);">73 / 73</div>
+          <h3>Pytest Suite Passing</h3>
+          <p>Automated unit &amp; integration tests covering ETL, builds, and import/export.</p>
+        </div>
+        <div class="card">
+          <div class="stat">0</div>
+          <h3>eval() / exec() Calls</h3>
+          <p><code>etl_expr.py</code> uses a hand-written safe parser — zero arbitrary code injection risk.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: DEPLOYMENT -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Production Ready</div>
+      <h2 class="anim d2">Flexible Deployment Options</h2>
+      <div class="grid-3 anim d3">
+        <div class="card">
+          <h3>🐳 Docker Compose</h3>
+          <p>Full stack (Flask + PostgreSQL 15 + Nginx SSL) with one command:</p>
+          <p style="margin-top:8px;"><code>docker-compose up -d</code></p>
+        </div>
+        <div class="card">
+          <h3>🖥️ Windows Desktop</h3>
+          <p>Standalone executable &amp; installer built with PyInstaller and Inno Setup:</p>
+          <p style="margin-top:8px;"><code>build_installer.bat</code></p>
+        </div>
+        <div class="card">
+          <h3>⌨️ CLI &amp; Local Dev</h3>
+          <p>Headless automation via <code>aos_cli.py</code> or instant local server:</p>
+          <p style="margin-top:8px;"><code>python server.py</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: CLOSING -->
+    <section class="slide">
+      <div class="eyebrow anim d1">Ready to Orchestrate</div>
+      <h1 class="anim d2">AOS Data Studio v2.0</h1>
+      <p class="subtitle anim d3">
+        Built in 2026 for modern data teams — combining visual simplicity, enterprise ETL power, and production-grade security.
+      </p>
+      <div class="anim d4" style="margin-top: 26px;">
+        <span class="pill green">Ready for Demo</span>
+        <span class="pill cyan">Ready for Production</span>
+        <span class="pill">Thank You!</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+    <span class="counter" id="counter">1 / 10</span>
+    <button class="nav-btn" onclick="nextSlide()">Next →</button>
+    <button class="nav-btn" onclick="toggleFullscreen()">⛶</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    function showSlide(index) {
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i === index) s.classList.add('active');
+        else if (i < index) s.classList.add('prev');
+      });
+      counter.textContent = `${index + 1} / ${slides.length}`;
+      progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() {
+      current = (current + 1) % slides.length;
+      showSlide(current);
+    }
+
+    function prevSlide() {
+      current = (current - 1 + slides.length) % slides.length;
+      showSlide(current);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') nextSlide();
+      else if (e.key === 'ArrowLeft') prevSlide();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>

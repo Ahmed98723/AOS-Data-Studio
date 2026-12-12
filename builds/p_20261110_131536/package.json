@@ -1,0 +1,91 @@
+{
+  "format": "aos-package",
+  "version": 1,
+  "built_at_utc": "2026-11-10T13:15:36.948257",
+  "project": {
+    "id": "a464f3b4-b2ed-46d7-9d0b-5d2797d931ab",
+    "name": "P",
+    "version": "1",
+    "slug": "p"
+  },
+  "stop_on_failure": true,
+  "connections": {
+    "69d0d2fb-1fec-4d90-8258-664eba78282b": {
+      "id": "69d0d2fb-1fec-4d90-8258-664eba78282b",
+      "name": "s",
+      "db_type": "sqlite",
+      "host": "",
+      "port": 0,
+      "database": "C:\\Users\\AHMED~1.MAH\\AppData\\Local\\Temp\\tmp6c7qi16p\\src.db",
+      "username": "",
+      "password": "",
+      "schema": "public",
+      "ssl_enabled": false
+    },
+    "b05d2c88-1710-4f70-ab3b-67dfafbb8127": {
+      "id": "b05d2c88-1710-4f70-ab3b-67dfafbb8127",
+      "name": "t",
+      "db_type": "sqlite",
+      "host": "",
+      "port": 0,
+      "database": "C:\\Users\\AHMED~1.MAH\\AppData\\Local\\Temp\\tmp6c7qi16p\\tgt.db",
+      "username": "",
+      "password": "",
+      "schema": "public",
+      "ssl_enabled": false
+    }
+  },
+  "jobs": [
+    {
+      "id": "c875f260-9bd1-440a-9407-460b8d032cc6",
+      "name": "A",
+      "job_type": "etl",
+      "source_connection_id": "69d0d2fb-1fec-4d90-8258-664eba78282b",
+      "target_connection_id": "b05d2c88-1710-4f70-ab3b-67dfafbb8127",
+      "queue_order": 1,
+      "config": {
+        "source_table": "a",
+        "target_table": "out_a",
+        "data_action": "insert",
+        "context": {
+          "Full_Load": 1
+        }
+      },
+      "continue_on_error": false
+    },
+    {
+      "id": "907359f0-dfbf-433a-ac63-ed0e407053e6",
+      "name": "B",
+      "job_type": "etl",
+      "source_connection_id": "69d0d2fb-1fec-4d90-8258-664eba78282b",
+      "target_connection_id": "b05d2c88-1710-4f70-ab3b-67dfafbb8127",
+      "queue_order": 2,
+      "config": {
+        "source_table": "b_missing",
+        "target_table": "out_b_missing",
+        "data_action": "insert",
+        "context": {
+          "Full_Load": 1
+        }
+      },
+      "continue_on_error": false
+    },
+    {
+      "id": "901e7c3f-d671-4d87-9553-e914711de91b",
+      "name": "C",
+      "job_type": "etl",
+      "source_connection_id": "69d0d2fb-1fec-4d90-8258-664eba78282b",
+      "target_connection_id": "b05d2c88-1710-4f70-ab3b-67dfafbb8127",
+      "queue_order": 3,
+      "config": {
+        "source_table": "c",
+        "target_table": "out_c",
+        "data_action": "insert",
+        "context": {
+          "Full_Load": 1
+        }
+      },
+      "continue_on_error": false
+    }
+  ]
+}
